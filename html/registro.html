@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crear Cuenta</title>
+    <link rel="stylesheet" href="../css/estilos.css">
+</head>
+<body>
+    <div class="contenedor">
+        <h1>Crear Cuenta</h1>
+        
+        <form id="formRegistro">
+            <div class="grupo-input">
+                <label>Nombre completo:</label>
+                <input type="text" id="nombre" required>
+                <small>Solo letras y espacios</small>
+            </div>
+
+            <div class="grupo-input">
+                <label>Correo electrónico:</label>
+                <input type="text" id="correo" required>
+                <small>ejemplo@correo.com</small>
+            </div>
+
+            <div class="grupo-input">
+                <label>Número de móvil:</label>
+                <input type="text" id="movil" required>
+                <small>7 a 12 dígitos</small>
+            </div>
+
+            <div class="grupo-input">
+                <label>Contraseña:</label>
+                <input type="password" id="password" required>
+                <input type="checkbox" id="mostrarPassword"> Mostrar contraseña
+                <small>Mínimo 6 caracteres: mayúscula, minúscula, número y símbolo</small>
+            </div>
+
+            <div id="mensajeRegistro" class="mensaje"></div>
+
+            <button type="submit">Registrarse</button>
+        </form>
+
+        <div class="enlaces">
+            <a href="index.html">¿Ya tienes cuenta? Inicia sesión</a>
+        </div>
+    </div>
+
+    <script>
+        // Código para el registro
+        var formRegistro = document.getElementById('formRegistro');
+        var mostrarPass = document.getElementById('mostrarPassword');
+        var inputPass = document.getElementById('password');
+
+        // Mostrar/ocultar contraseña
+        mostrarPass.onclick = function() {
+            if (mostrarPass.checked) {
+                inputPass.type = 'text';
+            } else {
+                inputPass.type = 'password';
+            }
+        };
+
+        // Al enviar el formulario
+        formRegistro.onsubmit = function(e) {
+            e.preventDefault();
+            
+            var nombre = document.getElementById('nombre').value;
+            var correo = document.getElementById('correo').value;
+            var movil = document.getElementById('movil').value;
+            var password = document.getElementById('password').value;
+            var mensaje = document.getElementById('mensajeRegistro');
+
+            // Validar nombre (solo letras y espacios)
+            var regexNombre = /^[A-Za-zÁÉÍÓÚÑáéíóúñ ]+$/;
+            if (!regexNombre.test(nombre)) {
+                mensaje.textContent = 'El nombre solo puede contener letras y espacios.';
+                mensaje.className = 'mensaje-error';
+                return;
+            }
+
+            // Validar correo
+            var regexCorreo = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+            if (!regexCorreo.test(correo)) {
+                mensaje.textContent = 'Ingresa un correo electrónico válido.';
+                mensaje.className = 'mensaje-error';
+                return;
+            }
+
+            // Validar móvil (7 a 12 dígitos)
+            var regexMovil = /^[0-9]{7,12}$/;
+            if (!regexMovil.test(movil)) {
+                mensaje.textContent = 'El número de móvil debe tener entre 7 y 12 dígitos.';
+                mensaje.className = 'mensaje-error';
+                return;
+            }
+
+            // Validar contraseña (mínimo 6 caracteres: mayúscula, minúscula, número y símbolo)
+            var regexPassword = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{6,}$/;
+            if (!regexPassword.test(password)) {
+                mensaje.textContent = 'La contraseña debe tener al menos 6 caracteres, una mayúscula, una minúscula, un número y un símbolo.';
+                mensaje.className = 'mensaje-error';
+                return;
+            }
+
+            // Obtener usuarios guardados
+            var usuariosGuardados = localStorage.getItem('usuarios');
+            var usuarios = [];
+            
+            if (usuariosGuardados) {
+                usuarios = JSON.parse(usuariosGuardados);
+            }
+
+            // Verificar si el correo ya existe
+            var correoExiste = false;
+            for (var i = 0; i < usuarios.length; i++) {
+                if (usuarios[i].correo === correo) {
+                    correoExiste = true;
+                    break;
+                }
+            }
+
+            if (correoExiste) {
+                mensaje.textContent = 'Este correo ya está registrado.';
+                mensaje.className = 'mensaje-error';
+                return;
+            }
+
+            // Crear nuevo usuario
+            var nuevoUsuario = {
+                nombre: nombre,
+                correo: correo,
+                movil: movil,
+                password: password,
+                intentos: 0,
+                bloqueado: false
+            };
+
+            usuarios.push(nuevoUsuario);
+            localStorage.setItem('usuarios', JSON.stringify(usuarios));
+
+            mensaje.textContent = '¡Cuenta creada exitosamente! Redirigiendo al login...';
+            mensaje.className = 'mensaje-exito';
+
+            // Limpiar formulario
+            formRegistro.reset();
+
+            // Redirigir después de 2 segundos
+            setTimeout(function() {
+                window.location.href = 'index.html';
+            }, 2000);
+        };
+    </script>
+</body>
+</html>
